@@ -193,61 +193,40 @@ function renderBars(target, rows){
   el.innerHTML = rows.map(x => `<div class="barline"><span>${escapeText(x.label)}</span><div class="track"><div class="bar" style="width:${Math.max(2,(x.value/max)*100)}%"></div></div><b>${Number(x.value)||0}</b></div>`).join('');
 }
 function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-let statsRequestRunning = false;
-let statsRefreshQueued = false;
 let statsRequestNumber = 0;
 
 function loadStats(){
+  const state = document.getElementById('dataState');
   if (!API_URL.startsWith('https://script.google.com/')) {
-    document.getElementById('dataState').textContent = 'URL database belum dikonfigurasi.';
-    return;
-  }
-  if (statsRequestRunning) {
-    statsRefreshQueued = true;
+    state.textContent = 'URL database belum dikonfigurasi.';
     return;
   }
 
-  statsRequestRunning = true;
-  const state = document.getElementById('dataState');
   const requestId = ++statsRequestNumber;
   const callback = 'cekMatalawa';
   const script = document.createElement('script');
   let finished = false;
-  let timeoutId = null;
 
   function cleanup(){
-    if (timeoutId) clearTimeout(timeoutId);
-    script.onerror = null;
-    script.onload = null;
     if (script.parentNode) script.parentNode.removeChild(script);
-    try { delete window[callback]; } catch (_) { window[callback] = undefined; }
-  }
-
-  function finish(){
-    finished = true;
-    cleanup();
-    statsRequestRunning = false;
-    if (statsRefreshQueued) {
-      statsRefreshQueued = false;
-      setTimeout(loadStats, 300);
+    if (window[callback] === receiveStats) {
+      try { delete window[callback]; } catch (_) { window[callback] = undefined; }
     }
   }
 
   function fail(message){
     if (finished) return;
-    finish();
+    finished = true;
+    clearTimeout(timeoutId);
+    cleanup();
     state.textContent = message;
   }
 
-  window[callback] = function(d){
+  function receiveStats(d){
     if (finished) return;
     try {
-      if (!d || typeof d !== 'object') {
-        throw new Error('Respons statistik tidak valid.');
-      }
-      if (d.ok === false) {
-        throw new Error(d.error || 'Google Sheets gagal membaca data.');
-      }
+      if (!d || typeof d !== 'object') throw new Error('Respons statistik tidak valid.');
+      if (d.ok === false) throw new Error(d.error || 'Google Sheets gagal membaca data.');
 
       document.getElementById('total').textContent = d.total ?? 0;
       document.getElementById('belum').textContent = d.belum ?? 0;
@@ -257,27 +236,32 @@ function loadStats(){
       renderBars('types', Array.isArray(d.byType) ? d.byType : []);
       renderStatus(d);
       renderRecent(Array.isArray(d.recent) ? d.recent : []);
-      finish();
+
+      finished = true;
+      clearTimeout(timeoutId);
+      cleanup();
       state.textContent = 'Data berhasil diperbarui';
     } catch (err) {
       console.error('Statistik TN Matalawa:', err);
       fail('Gagal membaca statistik: ' + (err.message || err));
     }
-  };
+  }
 
+  window[callback] = receiveStats;
   script.onerror = function(){
-    fail('Koneksi ke database gagal. Periksa URL Web App dan izin akses Anyone.');
+    fail('Koneksi ke database gagal. Periksa izin akses Web App (Anyone).');
+  };
+  script.onload = function(){
+    if (!finished) fail('Respons database diterima, tetapi callback statistik tidak dijalankan.');
   };
 
-  // Timeout tunggal agar status tidak terus menggantung pada "Menghubungkan".
-  timeoutId = setTimeout(function(){
-    fail('Waktu koneksi habis. Respons statistik dari Google Apps Script tidak diterima.');
-  }, 12000);
+  const timeoutId = setTimeout(function(){
+    fail('Waktu koneksi habis. Respons statistik tidak diterima.');
+  }, 15000);
 
   state.textContent = 'Menghubungkan ke database...';
-  script.src = API_URL + '?action=stats&callback=' +
-    encodeURIComponent(callback) + '&_=' + Date.now() + '_' + requestId;
-  document.body.appendChild(script);
+  script.src = API_URL + '?action=stats&callback=' + callback + '&_=' + Date.now() + '_' + requestId;
+  (document.head || document.body).appendChild(script);
 }
 document.getElementById('refreshStats').addEventListener('click', loadStats);
 // Statistik dimuat ketika tab Dashboard dibuka, bukan saat pengguna baru membuka formulir.
