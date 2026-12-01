@@ -193,8 +193,6 @@ function renderBars(target, rows){
   el.innerHTML = rows.map(x => `<div class="barline"><span>${escapeText(x.label)}</span><div class="track"><div class="bar" style="width:${Math.max(2,(x.value/max)*100)}%"></div></div><b>${Number(x.value)||0}</b></div>`).join('');
 }
 function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-let statsRequestNumber = 0;
-
 function loadStats(){
   const state = document.getElementById('dataState');
   if (!API_URL.startsWith('https://script.google.com/')) {
@@ -202,7 +200,7 @@ function loadStats(){
     return;
   }
 
-  const requestId = ++statsRequestNumber;
+  const requestId = Date.now();
   const callback = 'cekMatalawa';
   const script = document.createElement('script');
   let finished = false;
