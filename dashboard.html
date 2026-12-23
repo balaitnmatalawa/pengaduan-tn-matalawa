@@ -117,14 +117,21 @@ function renderBars(target,rows){
  const max=Math.max(...rows.map(x=>Number(x.value)||0),1);
  el.innerHTML=rows.map(x=>'<div class="barline"><span>'+escapeText(x.label)+'</span><div class="track"><div class="bar" style="width:'+Math.max(2,(x.value/max)*100)+'%"></div></div><b>'+Number(x.value||0)+'</b></div>').join('');
 }
-function jsonp(action,callbackName,onData,onError){
+let jsonpCounter=0;
+function jsonp(action,callbackPrefix,onData,onError){
+ const callbackName=callbackPrefix+'_'+(++jsonpCounter)+'_'+Date.now();
  const script=document.createElement('script');let finished=false;
- const timer=setTimeout(()=>fail('Waktu koneksi habis.'),20000);
- function clean(){clearTimeout(timer);script.remove();try{delete window[callbackName]}catch(e){window[callbackName]=undefined;}}
+ const timer=setTimeout(()=>fail('Waktu koneksi habis ('+action+').'),25000);
+ function clean(){clearTimeout(timer);script.onerror=null;if(script.parentNode)script.parentNode.removeChild(script);try{delete window[callbackName]}catch(e){window[callbackName]=undefined;}}
  function fail(msg){if(finished)return;finished=true;clean();onError(msg);}
- window[callbackName]=data=>{if(finished)return;finished=true;clean();if(!data||data.ok===false){onError(data&&data.error?data.error:'Respons database tidak valid.');return;}onData(data);};
- script.onerror=()=>fail('Gagal terhubung ke Google Apps Script.');
- script.src=API_URL+'?action='+action+'&callback='+callbackName+'&_='+Date.now();
+ window[callbackName]=data=>{
+  if(finished)return;
+  finished=true;clean();
+  if(!data||data.ok===false){onError(data&&data.error?data.error:'Respons database tidak valid ('+action+').');return;}
+  try{onData(data);}catch(err){console.error('Dashboard '+action+':',err);onError('Data diterima, tetapi gagal ditampilkan: '+(err.message||err));}
+ };
+ script.onerror=()=>fail('Gagal terhubung ke Google Apps Script ('+action+').');
+ script.src=API_URL+'?action='+encodeURIComponent(action)+'&callback='+encodeURIComponent(callbackName)+'&_='+Date.now();
  document.head.appendChild(script);
 }
 function loadDashboard(){
