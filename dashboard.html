@@ -135,19 +135,15 @@ function jsonp(action,callbackPrefix,onData,onError){
  document.head.appendChild(script);
 }
 function loadDashboard(){
- document.getElementById('dataState').textContent='Menghubungkan ke database...';
  jsonp('stats','matalawaStatsCallback',d=>{
   document.getElementById('total').textContent=d.total??0;
   document.getElementById('belum').textContent=d.belum??0;
   document.getElementById('proses').textContent=d.proses??0;
   document.getElementById('selesai').textContent=d.selesai??0;
-  document.getElementById('updated').textContent=d.updatedAt||'Belum ada data';
   renderBars('types',d.byType||[]);renderStatus(d);
-  document.getElementById('dataState').textContent='Statistik berhasil diperbarui';
- },msg=>document.getElementById('dataState').textContent='Statistik: '+msg);
+ },msg=>{console.error('Statistik:',msg);});
  jsonp('internal','matalawaInternalCallback',d=>{
   internalRows=Array.isArray(d.rows)?d.rows:[];populateTypes();renderDetails();
-  document.getElementById('dataState').textContent='Data lengkap berhasil dimuat · '+(d.updatedAt||'');
  },msg=>{document.getElementById('detailRows').innerHTML='<tr><td colspan="14" class="hint error">'+escapeText(msg)+'</td></tr>';document.getElementById('detailCount').textContent='Data lengkap belum dapat dimuat.';});
 }
 function populateTypes(){
