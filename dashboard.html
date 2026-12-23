@@ -54,6 +54,12 @@ nav{margin-top:12px}
 
 #detailRows td{white-space:normal;vertical-align:top}
 @media(max-width:700px){.table-wrap{overflow-x:auto}}
+
+.detail-table{width:100%;table-layout:fixed;font-size:10px;line-height:1.35}
+.detail-table th,.detail-table td{padding:7px 4px;white-space:normal;overflow-wrap:anywhere;word-break:break-word;vertical-align:top}
+.detail-table th{font-size:9px;line-height:1.25}
+.detail-table th:nth-child(1){width:9%}.detail-table th:nth-child(2){width:7%}.detail-table th:nth-child(3){width:6%}.detail-table th:nth-child(4){width:7%}.detail-table th:nth-child(5){width:7%}.detail-table th:nth-child(6){width:8%}.detail-table th:nth-child(7){width:8%}.detail-table th:nth-child(8){width:7%}.detail-table th:nth-child(9){width:12%}.detail-table th:nth-child(10){width:8%}.detail-table th:nth-child(11){width:6%}.detail-table th:nth-child(12){width:8%}.detail-table th:nth-child(13){width:6%}.detail-table th:nth-child(14){width:7%}
+.detail-table .hint{font-size:9px}
 </style>
 </head>
 <body>
@@ -75,12 +81,6 @@ nav{margin-top:12px}
   </div>
 
   <div class="section" style="margin:18px 0 0;padding:16px;box-shadow:none">
-    <h3 class="panel-title">Tabel Pengaduan Terbaru</h3>
-    <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Lokasi</th><th>Jenis</th><th>Status</th></tr></thead><tbody id="recentRows"><tr><td colspan="4" class="hint">Memuat data...</td></tr></tbody></table></div>
-  </div>
-  <div class="status" style="margin-top:16px;align-items:center"><span>Terakhir diperbarui: <b id="updated">—</b></span><span id="dataState">Menghubungkan ke database...</span><button type="button" id="refreshStats" style="padding:8px 12px;font-size:12px">Perbarui data</button></div>
-
-  <div class="section" style="margin:18px 0 0;padding:16px;box-shadow:none">
     <h3 class="panel-title">Filter dan Pencarian Pengaduan</h3>
     <div class="grid">
       <div class="field"><label for="search">Cari ID, nama, lokasi, atau uraian</label><input id="search" placeholder="Ketik kata kunci..."></div>
@@ -91,7 +91,7 @@ nav{margin-top:12px}
   <div class="section" style="margin:18px 0 0;padding:16px;box-shadow:none">
     <h3 class="panel-title">Detail Rincian Seluruh Pengaduan</h3>
     <p class="hint">Rincian lengkap pelapor dan tindak lanjut. Bagian ini ditempatkan di bagian paling bawah dashboard.</p>
-    <div class="table-wrap"><table><thead><tr><th>ID / Waktu Masuk</th><th>Nama Pelapor</th><th>Nomor HP</th><th>Email</th><th>Status Pelapor</th><th>Lokasi</th><th>Jenis Pengaduan</th><th>Tanggal Kejadian</th><th>Uraian Pengaduan</th><th>Status Tindak Lanjut</th><th>Petugas</th><th>Tindak Lanjut</th><th>Tanggal Penyelesaian</th><th>Catatan Internal</th></tr></thead><tbody id="detailRows"><tr><td colspan="14" class="hint">Memuat data...</td></tr></tbody></table></div>
+    <div class="table-wrap"><table class="detail-table"><thead><tr><th>ID / Waktu Masuk</th><th>Nama Pelapor</th><th>Nomor HP</th><th>Email</th><th>Status Pelapor</th><th>Lokasi</th><th>Jenis Pengaduan</th><th>Tanggal Kejadian</th><th>Uraian Pengaduan</th><th>Status Tindak Lanjut</th><th>Petugas</th><th>Tindak Lanjut</th><th>Tanggal Penyelesaian</th><th>Catatan Internal</th></tr></thead><tbody id="detailRows"><tr><td colspan="14" class="hint">Memuat data...</td></tr></tbody></table></div>
     <div class="status" style="margin-top:12px"><span id="detailCount">Memuat rincian...</span></div>
   </div>
   <p class="hint">Dashboard internal TN Matalawa. Data ini memuat informasi pribadi pelapor. Jaga kerahasiaan tautan dan informasi yang ditampilkan.</p>
