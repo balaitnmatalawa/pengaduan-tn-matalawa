@@ -75,6 +75,12 @@ nav{margin-top:12px}
   </div>
 
   <div class="section" style="margin:18px 0 0;padding:16px;box-shadow:none">
+    <h3 class="panel-title">Tabel Pengaduan Terbaru</h3>
+    <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Lokasi</th><th>Jenis</th><th>Status</th></tr></thead><tbody id="recentRows"><tr><td colspan="4" class="hint">Memuat data...</td></tr></tbody></table></div>
+  </div>
+  <div class="status" style="margin-top:16px;align-items:center"><span>Terakhir diperbarui: <b id="updated">—</b></span><span id="dataState">Menghubungkan ke database...</span><button type="button" id="refreshStats" style="padding:8px 12px;font-size:12px">Perbarui data</button></div>
+
+  <div class="section" style="margin:18px 0 0;padding:16px;box-shadow:none">
     <h3 class="panel-title">Filter dan Pencarian Pengaduan</h3>
     <div class="grid">
       <div class="field"><label for="search">Cari ID, nama, lokasi, atau uraian</label><input id="search" placeholder="Ketik kata kunci..."></div>
@@ -82,12 +88,6 @@ nav{margin-top:12px}
       <div class="field"><label for="jenisFilter">Jenis pengaduan</label><select id="jenisFilter"><option value="">Semua jenis</option></select></div>
     </div>
   </div>
-  <div class="section" style="margin:18px 0 0;padding:16px;box-shadow:none">
-    <h3 class="panel-title">Tabel Pengaduan Terbaru</h3>
-    <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Lokasi</th><th>Jenis</th><th>Status</th></tr></thead><tbody id="recentRows"><tr><td colspan="4" class="hint">Memuat data...</td></tr></tbody></table></div>
-  </div>
-  <div class="status" style="margin-top:16px;align-items:center"><span>Terakhir diperbarui: <b id="updated">—</b></span><span id="dataState">Menghubungkan ke database...</span><button type="button" id="refreshStats" style="padding:8px 12px;font-size:12px">Perbarui data</button></div>
-
   <div class="section" style="margin:18px 0 0;padding:16px;box-shadow:none">
     <h3 class="panel-title">Detail Rincian Seluruh Pengaduan</h3>
     <p class="hint">Rincian lengkap pelapor dan tindak lanjut. Bagian ini ditempatkan di bagian paling bawah dashboard.</p>
