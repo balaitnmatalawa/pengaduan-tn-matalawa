@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pengaduan & Masukan | TN Matalawa</title>
+<title>Formulir Pengaduan | TN Matalawa</title>
 <style>
 :root{--green:#174b35;--green2:#26734d;--mint:#eaf4ee;--ink:#1c2b24;--muted:#68766e;--line:#dfe8e2;--bg:#f5f8f6;--white:#fff;--amber:#a56612}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Arial, sans-serif}
@@ -12,9 +12,6 @@ header{background:linear-gradient(120deg,#123b2b,#28724c);color:white;padding:20
 h1{font-size:clamp(24px,3.1vw,36px);line-height:1.12;margin:7px 0 8px;white-space:normal}
 header p{max-width:none;margin:0;color:#e3eee7;font-size:14px;line-height:1.45}
 nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.tab-btn{color:white;background:transparent;border:1px solid #ffffff70;padding:10px 16px;border-radius:24px;font-size:13px;font-weight:bold;cursor:pointer}
-.tab-btn:hover{background:#ffffff18}.tab-btn.active{background:white;color:var(--green);border-color:white}
-.tab-panel[hidden]{display:none}
 main{max-width:1100px;margin:26px auto;padding:0 18px}
 .section{background:white;border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:20px;box-shadow:0 5px 18px #153b2510}
 h2{font-size:21px;margin:0 0 5px;color:var(--green)}.sub{color:var(--muted);font-size:13px;margin:0 0 18px}
@@ -57,10 +54,7 @@ nav{margin-top:12px}
   <div class="brand">KEMENTERIAN KEHUTANAN · REPUBLIK INDONESIA</div>
   <h1>Pengaduan dan Masukan Pelayanan TN Matalawa</h1>
   <p>Sampaikan pengaduan, saran, atau apresiasi terhadap pelayanan Balai Taman Nasional Manupeu Tanah Daru dan Laiwangi Wanggameti.</p>
-  <nav role="tablist" aria-label="Menu utama">
-    <button class="tab-btn active" id="tab-form" type="button" role="tab" aria-selected="true" aria-controls="form" data-tab="form">Kirim Pengaduan</button>
-    <button class="tab-btn" id="tab-dashboard" type="button" role="tab" aria-selected="false" aria-controls="dashboard" data-tab="dashboard">Dashboard Publik</button>
-  </nav>
+  
 </div></header>
 <main>
 <section class="section tab-panel" id="form" role="tabpanel" aria-labelledby="tab-form">
@@ -94,51 +88,12 @@ nav{margin-top:12px}
   </form>
 </section>
 
-<section class="section tab-panel" id="dashboard" role="tabpanel" aria-labelledby="tab-dashboard" hidden>
-  <div class="dashboard-kicker">Balai Taman Nasional Manupeu Tanah Daru dan Laiwangi Wanggameti</div>
-  <h2 class="dashboard-title">MONITORING PENGADUAN TN MATALAWA</h2>
-  <p class="sub">Rekapitulasi pengaduan dan masukan pelayanan publik</p>
-  <div class="cards">
-    <div class="metric"><span class="metric-label">Total Pengaduan</span><strong id="total">0</strong></div>
-    <div class="metric danger"><span class="metric-label">Belum Ditindaklanjuti</span><strong id="belum">0</strong></div>
-    <div class="metric warning"><span class="metric-label">Dalam Proses</span><strong id="proses">0</strong></div>
-    <div class="metric good"><span class="metric-label">Selesai</span><strong id="selesai">0</strong></div>
-  </div>
-  <div class="chartrow">
-    <div class="chart-panel"><h3 class="panel-title">Grafik Pengaduan Berdasarkan Jenis</h3><div id="types" class="hint">Memuat data...</div></div>
-    <div class="chart-panel"><h3 class="panel-title">Status Penyelesaian</h3><div id="statusChart" class="hint">Memuat data...</div></div>
-  </div>
-  <div class="section" style="margin:18px 0 0;padding:16px;box-shadow:none">
-    <h3 class="panel-title">Tabel Pengaduan Terbaru</h3>
-    <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Lokasi</th><th>Jenis</th><th>Status</th></tr></thead><tbody id="recentRows"><tr><td colspan="4" class="hint">Memuat data...</td></tr></tbody></table></div>
-  </div>
-  <div class="status" style="margin-top:16px;align-items:center"><span>Terakhir diperbarui: <b id="updated">—</b></span><span id="dataState">Menghubungkan ke database...</span><button type="button" id="refreshStats" style="padding:8px 12px;font-size:12px">Perbarui data</button></div>
-  <p class="hint">Dashboard menampilkan ringkasan dan data laporan terbatas. Identitas, kontak, serta uraian lengkap pelapor tidak dipublikasikan.</p>
-</section>
 </main>
 <footer>Balai Taman Nasional Manupeu Tanah Daru dan Laiwangi Wanggameti · TN Matalawa</footer>
 
 <script>
 /* GANTI dengan URL Web App Google Apps Script yang berakhiran /exec */
 const API_URL = "https://script.google.com/macros/s/AKfycbyWvumuxL73q1bdpIKjLpRxDR3MJzpzViuDVi0jzLArlHQsX2bbTFVEko5j_Rb91Pi0cg/exec";
-
-// Navigasi tab: hanya satu panel ditampilkan pada satu waktu.
-const tabButtons = document.querySelectorAll('.tab-btn');
-const tabPanels = document.querySelectorAll('.tab-panel');
-function activateTab(name, updateHash=true){
-  tabPanels.forEach(panel => { panel.hidden = panel.id !== name; });
-  tabButtons.forEach(button => {
-    const active = button.dataset.tab === name;
-    button.classList.toggle('active', active);
-    button.setAttribute('aria-selected', active ? 'true' : 'false');
-    button.setAttribute('tabindex', active ? '0' : '-1');
-  });
-  if (updateHash) history.replaceState(null, '', '#' + name);
-  if (name === 'dashboard') loadStats();
-}
-tabButtons.forEach(button => button.addEventListener('click', () => activateTab(button.dataset.tab)));
-const initialTab = location.hash === '#dashboard' ? 'dashboard' : 'form';
-activateTab(initialTab, false);
 
 const form = document.getElementById('complaintForm');
 const sendBtn = document.getElementById('sendBtn');
@@ -166,105 +121,5 @@ form.addEventListener('submit', function(e){
     submitCooldown = false;
   }, 8000);
 });
-
-
-function renderStatus(d){
-  const rows=[
-    {label:'Belum ditindaklanjuti',value:Number(d.belum)||0,cls:'fill-pending'},
-    {label:'Dalam proses',value:Number(d.proses)||0,cls:'fill-process'},
-    {label:'Selesai',value:Number(d.selesai)||0,cls:'fill-done'}
-  ];
-  const max=Math.max(Number(d.total)||0,1);
-  document.getElementById('statusChart').innerHTML=rows.map(x=>`<div class="status-item"><span>${x.label}</span><div class="status-track"><div class="status-fill ${x.cls}" style="width:${(x.value/max)*100}%"></div></div><b>${x.value}</b></div>`).join('');
-}
-function renderRecent(rows){
-  const body=document.getElementById('recentRows');
-  if(!rows||!rows.length){body.innerHTML='<tr><td colspan="4" class="hint">Belum ada pengaduan yang tercatat.</td></tr>';return;}
-  body.innerHTML=rows.map(r=>{
-    const st=String(r.status||'Belum ditindaklanjuti');
-    const cls=st.toLowerCase().includes('selesai')?'done':(st.toLowerCase().includes('proses')?'process':'pending');
-    return `<tr><td>${escapeText(r.tanggal||'-')}</td><td>${escapeText(r.lokasi||'-')}</td><td>${escapeText(r.jenis||'-')}</td><td><span class="pill ${cls}">${escapeText(st)}</span></td></tr>`;
-  }).join('');
-}
-function renderBars(target, rows){
-  const el = document.getElementById(target);
-  if (!rows || !rows.length){el.textContent='Belum ada data.';return;}
-  const max = Math.max(...rows.map(x=>Number(x.value)||0),1);
-  el.innerHTML = rows.map(x => `<div class="barline"><span>${escapeText(x.label)}</span><div class="track"><div class="bar" style="width:${Math.max(2,(x.value/max)*100)}%"></div></div><b>${Number(x.value)||0}</b></div>`).join('');
-}
-function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function loadStats(){
-  const state = document.getElementById('dataState');
-  if (!API_URL.startsWith('https://script.google.com/')) {
-    state.textContent = 'URL database belum dikonfigurasi.';
-    return;
-  }
-
-  const requestId = Date.now();
-  const callback = 'cekMatalawa';
-  const script = document.createElement('script');
-  let finished = false;
-
-  function cleanup(){
-    if (script.parentNode) script.parentNode.removeChild(script);
-    if (window[callback] === receiveStats) {
-      try { delete window[callback]; } catch (_) { window[callback] = undefined; }
-    }
-  }
-
-  function fail(message){
-    if (finished) return;
-    finished = true;
-    clearTimeout(timeoutId);
-    cleanup();
-    state.textContent = message;
-  }
-
-  function receiveStats(d){
-    if (finished) return;
-    try {
-      if (!d || typeof d !== 'object') throw new Error('Respons statistik tidak valid.');
-      if (d.ok === false) throw new Error(d.error || 'Google Sheets gagal membaca data.');
-
-      document.getElementById('total').textContent = d.total ?? 0;
-      document.getElementById('belum').textContent = d.belum ?? 0;
-      document.getElementById('proses').textContent = d.proses ?? 0;
-      document.getElementById('selesai').textContent = d.selesai ?? 0;
-      document.getElementById('updated').textContent = d.updatedAt || 'Belum ada data';
-      renderBars('types', Array.isArray(d.byType) ? d.byType : []);
-      renderStatus(d);
-      renderRecent(Array.isArray(d.recent) ? d.recent : []);
-
-      finished = true;
-      clearTimeout(timeoutId);
-      cleanup();
-      state.textContent = 'Data berhasil diperbarui';
-    } catch (err) {
-      console.error('Statistik TN Matalawa:', err);
-      fail('Gagal membaca statistik: ' + (err.message || err));
-    }
-  }
-
-  window[callback] = receiveStats;
-  script.onerror = function(){
-    fail('Koneksi ke database gagal. Periksa izin akses Web App (Anyone).');
-  };
-  script.onload = function(){
-    if (!finished) fail('Respons database diterima, tetapi callback statistik tidak dijalankan.');
-  };
-
-  const timeoutId = setTimeout(function(){
-    fail('Waktu koneksi habis. Respons statistik tidak diterima.');
-  }, 15000);
-
-  state.textContent = 'Menghubungkan ke database...';
-  script.src = API_URL + '?action=stats&callback=' + callback + '&_=' + Date.now() + '_' + requestId;
-  (document.head || document.body).appendChild(script);
-}
-document.getElementById('refreshStats').addEventListener('click', loadStats);
-// Statistik dimuat ketika tab Dashboard dibuka, bukan saat pengguna baru membuka formulir.
-// Refresh statistik otomatis setiap 30 detik saat halaman aktif.
-setInterval(() => { if (!document.hidden && !document.getElementById('dashboard').hidden) loadStats(); }, 30000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.getElementById('dashboard').hidden) loadStats(); });
 </script>
 </body></html>
