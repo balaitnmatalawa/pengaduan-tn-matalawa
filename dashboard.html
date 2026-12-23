@@ -169,7 +169,7 @@ function renderDetails(){
 document.getElementById('search').addEventListener('input',renderDetails);
 document.getElementById('statusFilter').addEventListener('change',renderDetails);
 document.getElementById('jenisFilter').addEventListener('change',renderDetails);
-document.getElementById('refreshStats').addEventListener('click',loadDashboard);
+// Tombol refresh tidak digunakan pada tampilan ini.
 loadDashboard();
 setInterval(()=>{if(!document.hidden)loadDashboard();},60000);
 </script>
