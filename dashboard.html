@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard Internal | TN Matalawa</title>
+<style>
+:root{--green:#174b35;--green2:#26734d;--bg:#f4f7f5;--ink:#1d2c24;--muted:#68766e;--line:#dce6df;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Arial,sans-serif}
+header{background:linear-gradient(120deg,#123b2b,#28724c);color:white;padding:24px clamp(18px,4vw,54px)}
+.kicker{font-size:11px;letter-spacing:1.3px;opacity:.85;font-weight:bold}h1{font-size:clamp(23px,3vw,34px);margin:5px 0}header p{margin:0;color:#e2eee6}
+main{max-width:1500px;margin:22px auto;padding:0 18px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 4px 16px #183d2510}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card{background:#f7faf8;border:1px solid var(--line);border-radius:11px;padding:14px}.card span{display:block;color:var(--muted);font-size:12px}.card strong{display:block;color:var(--green);font-size:28px;margin-top:3px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.field{flex:1;min-width:170px}label{display:block;font-weight:bold;font-size:12px;margin-bottom:5px}input,select,button{font:inherit;border-radius:8px;padding:10px 11px;border:1px solid #ccd8d0;background:white;color:var(--ink);width:100%}button{width:auto;background:var(--green);color:white;border:0;font-weight:bold;cursor:pointer}button:hover{background:var(--green2)}.muted{color:var(--muted);font-size:12px}.state{margin-top:10px;font-size:12px;color:var(--muted)}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:1100px}th,td{padding:10px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:11px;text-transform:uppercase;letter-spacing:.3px;color:var(--muted);background:#f7faf8;position:sticky;top:0}td{font-size:12px}.pill{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:bold;background:#f1eee2;color:#775d18}.pill.done{background:#e5f3e9;color:#21633b}.pill.process{background:#fff2d9;color:#8a5b12}
+.detail{white-space:normal;min-width:220px;max-width:360px;overflow-wrap:anywhere}.empty{text-align:center;color:var(--muted);padding:24px}.footer{font-size:11px;color:var(--muted);padding:5px}
+@media(max-width:700px){.cards{grid-template-columns:repeat(2,1fr)}.panel{padding:13px}}
+</style>
+</head>
+<body>
+<header><div class="kicker">BALAI TN MANUPEU TANAH DARU DAN LAIWANGI WANGGAMETI</div><h1>Dashboard Internal Pengaduan</h1><p>Monitoring, verifikasi, dan tindak lanjut pengaduan pelayanan TN Matalawa.</p></header>
+<main>
+<section class="cards">
+<div class="card"><span>Total Pengaduan</span><strong id="total">—</strong></div>
+<div class="card"><span>Belum Ditindaklanjuti</span><strong id="belum">—</strong></div>
+<div class="card"><span>Dalam Proses</span><strong id="proses">—</strong></div>
+<div class="card"><span>Selesai</span><strong id="selesai">—</strong></div>
+</section>
+<section class="panel">
+<div class="toolbar">
+<div class="field"><label for="search">Cari data</label><input id="search" placeholder="ID, nama, lokasi, uraian, petugas..."></div>
+<div class="field"><label for="status">Status tindak lanjut</label><select id="status"><option value="">Semua status</option><option>Belum ditindaklanjuti</option><option>Dalam proses</option><option>Selesai</option></select></div>
+<div class="field"><label for="jenis">Jenis pengaduan</label><select id="jenis"><option value="">Semua jenis</option></select></div>
+<button id="refresh" type="button">Muat ulang data</button>
+</div>
+<div id="state" class="state">Menghubungkan ke database...</div>
+</section>
+<section class="panel">
+<div class="tablewrap"><table><thead><tr>
+<th>ID / Waktu masuk</th><th>Pelapor & Kontak</th><th>Status pelapor</th><th>Lokasi / Jenis</th><th>Tanggal kejadian</th><th>Uraian pengaduan</th><th>Status tindak lanjut</th><th>Petugas</th><th>Tindak lanjut</th><th>Tanggal selesai</th><th>Catatan internal</th>
+</tr></thead><tbody id="rows"><tr><td colspan="11" class="empty">Memuat data...</td></tr></tbody></table></div>
+<div class="state" id="count"></div>
+</section>
+<div class="footer">Data bersifat internal. Jangan meneruskan tautan dashboard atau tangkapan layar yang memuat data pribadi kepada pihak yang tidak berkepentingan.</div>
+</main>
+<script>
+const API_URL="https://script.google.com/macros/s/AKfycbyWvumuxL73q1bdpIKjLpRxDR3MJzpzViuDVi0jzLArlHQsX2bbTFVEko5j_Rb91Pi0cg/exec";
+let allRows=[];
+const fields=["id","waktu","nama","hp","email","statusPelapor","lokasi","jenis","tanggalKejadian","uraian","status","petugas","tindakLanjut","tanggalSelesai","catatanInternal"];
+function esc(v){return String(v??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function cell(v){return '<td class="detail">'+esc(v||"—")+'</td>';}
+function load(){
+ const state=document.getElementById("state");state.textContent="Mengambil data pengaduan...";
+ const cb="matalawaInternalCallback";const old=document.getElementById("jsonp");if(old)old.remove();
+ const s=document.createElement("script");s.id="jsonp";
+ let done=false;const timer=setTimeout(()=>finishError("Waktu koneksi habis. Periksa deployment Apps Script."),20000);
+ function cleanup(){clearTimeout(timer);s.remove();try{delete window[cb]}catch(e){window[cb]=undefined}}
+ function finishError(msg){if(done)return;done=true;cleanup();state.textContent=msg;document.getElementById("rows").innerHTML='<tr><td colspan="11" class="empty">'+esc(msg)+'</td></tr>';}
+ window[cb]=(data)=>{if(done)return;done=true;cleanup();if(!data||data.ok===false){state.textContent=(data&&data.error)||"Data tidak dapat dibaca.";return;}
+ allRows=Array.isArray(data.rows)?data.rows:[];
+ document.getElementById("total").textContent=data.total??allRows.length;
+ document.getElementById("belum").textContent=data.belum??"—";
+ document.getElementById("proses").textContent=data.proses??"—";
+ document.getElementById("selesai").textContent=data.selesai??"—";
+ fillTypes();render();state.textContent="Data berhasil dimuat · "+(data.updatedAt||"");};
+ s.onerror=()=>finishError("Gagal terhubung ke Apps Script.");
+ s.src=API_URL+"?action=internal&callback="+cb+"&_="+Date.now();document.head.appendChild(s);
+}
+function fillTypes(){const sel=document.getElementById("jenis");const prev=sel.value;const types=[...new Set(allRows.map(r=>r.jenis).filter(Boolean))].sort();sel.innerHTML='<option value="">Semua jenis</option>'+types.map(x=>'<option>'+esc(x)+'</option>').join("");sel.value=prev;}
+function render(){
+ const q=document.getElementById("search").value.toLowerCase();const st=document.getElementById("status").value;const jt=document.getElementById("jenis").value;
+ const filtered=allRows.filter(r=>(!st||r.status===st)&&(!jt||r.jenis===jt)&&(!q||fields.map(k=>r[k]??"").join(" ").toLowerCase().includes(q)));
+ const body=document.getElementById("rows");
+ if(!filtered.length){body.innerHTML='<tr><td colspan="11" class="empty">Tidak ada data yang cocok.</td></tr>';}
+ else body.innerHTML=filtered.map(r=>{const status=String(r.status||"Belum ditindaklanjuti");const cls=status.toLowerCase().includes("selesai")?"done":status.toLowerCase().includes("proses")?"process":"";return '<tr><td><b>'+esc(r.id)+'</b><br>'+esc(r.waktu)+'</td>'+cell([r.nama,r.hp,r.email].filter(Boolean).join(" · ")) +cell(r.statusPelapor)+cell([r.lokasi,r.jenis].filter(Boolean).join(" / "))+cell(r.tanggalKejadian)+cell(r.uraian)+'<td><span class="pill '+cls+'">'+esc(status)+'</span></td>'+cell(r.petugas)+cell(r.tindakLanjut)+cell(r.tanggalSelesai)+cell(r.catatanInternal)+'</tr>';}).join("");
+ document.getElementById("count").textContent="Menampilkan "+filtered.length+" dari "+allRows.length+" pengaduan.";
+}
+document.getElementById("refresh").addEventListener("click",load);
+["search","status","jenis"].forEach(id=>document.getElementById(id).addEventListener(id==="search"?"input":"change",render));
+load();setInterval(()=>{if(!document.hidden)load()},60000);
+</script>
+</body></html>
