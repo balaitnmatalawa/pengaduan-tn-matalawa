@@ -1,14 +1,16 @@
-<!doctype html>\n<html lang="id">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>Dashboard Internal | TN Matalawa</title>\n<style>
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard Internal | TN Matalawa</title>
+<style>
 :root{--green:#174b35;--green2:#26734d;--mint:#eaf4ee;--ink:#1c2b24;--muted:#68766e;--line:#dfe8e2;--bg:#f5f8f6;--white:#fff;--amber:#a56612}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Arial, sans-serif}
 header{background:linear-gradient(120deg,#123b2b,#28724c);color:white;padding:20px 0 18px}
 .wrap{width:100%;max-width:none;margin:0;padding:0 clamp(20px,5vw,64px)}.brand{font-size:11px;letter-spacing:1.4px;font-weight:bold;opacity:.85}
 h1{font-size:clamp(24px,3.1vw,36px);line-height:1.12;margin:7px 0 8px;white-space:normal}
 header p{max-width:none;margin:0;color:#e3eee7;font-size:14px;line-height:1.45}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.tab-btn{color:white;background:transparent;border:1px solid #ffffff70;padding:10px 16px;border-radius:24px;font-size:13px;font-weight:bold;cursor:pointer}
-.tab-btn:hover{background:#ffffff18}.tab-btn.active{background:white;color:var(--green);border-color:white}
-.tab-panel[hidden]{display:none}
 main{max-width:1100px;margin:26px auto;padding:0 18px}
 .section{background:white;border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:20px;box-shadow:0 5px 18px #153b2510}
 h2{font-size:21px;margin:0 0 5px;color:var(--green)}.sub{color:var(--muted);font-size:13px;margin:0 0 18px}
@@ -44,7 +46,20 @@ h1{font-size:27px;max-width:560px}
 header p{font-size:13px}
 nav{margin-top:12px}
 }
-\n/* Filter dan rincian data internal */\n#detailRows td{white-space:normal;vertical-align:top}\n#search{width:100%}\n@media(max-width:700px){.table-wrap{overflow-x:auto}}\n</style>\n</head>\n<body>\n<header><div class="wrap"><div class="brand">KEMENTERIAN KEHUTANAN · REPUBLIK INDONESIA</div><h1>Dashboard Internal Pengaduan TN Matalawa</h1><p>Monitoring pengaduan dan tindak lanjut pelayanan publik.</p></div></header>\n<main>\n<section class="section tab-panel" id="dashboard" role="tabpanel" aria-labelledby="tab-dashboard" hidden>
+
+/* Filter dan rincian data internal */
+#detailRows td{white-space:normal;vertical-align:top}
+#search{width:100%}
+@media(max-width:700px){.table-wrap{overflow-x:auto}}
+
+#detailRows td{white-space:normal;vertical-align:top}
+@media(max-width:700px){.table-wrap{overflow-x:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">KEMENTERIAN KEHUTANAN · REPUBLIK INDONESIA</div><h1>Dashboard Internal Pengaduan TN Matalawa</h1><p>Monitoring pengaduan dan tindak lanjut pelayanan publik.</p></div></header>
+<main>
+<section class="section tab-panel" id="dashboard">
   <div class="dashboard-kicker">Balai Taman Nasional Manupeu Tanah Daru dan Laiwangi Wanggameti</div>
   <h2 class="dashboard-title">MONITORING PENGADUAN TN MATALAWA</h2>
   <p class="sub">Rekapitulasi pengaduan dan masukan pelayanan publik</p>
@@ -58,13 +73,32 @@ nav{margin-top:12px}
     <div class="chart-panel"><h3 class="panel-title">Grafik Pengaduan Berdasarkan Jenis</h3><div id="types" class="hint">Memuat data...</div></div>
     <div class="chart-panel"><h3 class="panel-title">Status Penyelesaian</h3><div id="statusChart" class="hint">Memuat data...</div></div>
   </div>
+
+  <div class="section" style="margin:18px 0 0;padding:16px;box-shadow:none">
+    <h3 class="panel-title">Filter dan Pencarian Pengaduan</h3>
+    <div class="grid">
+      <div class="field"><label for="search">Cari ID, nama, lokasi, atau uraian</label><input id="search" placeholder="Ketik kata kunci..."></div>
+      <div class="field"><label for="statusFilter">Status tindak lanjut</label><select id="statusFilter"><option value="">Semua status</option><option>Belum ditindaklanjuti</option><option>Dalam proses</option><option>Selesai</option></select></div>
+      <div class="field"><label for="jenisFilter">Jenis pengaduan</label><select id="jenisFilter"><option value="">Semua jenis</option></select></div>
+    </div>
+  </div>
   <div class="section" style="margin:18px 0 0;padding:16px;box-shadow:none">
     <h3 class="panel-title">Tabel Pengaduan Terbaru</h3>
     <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Lokasi</th><th>Jenis</th><th>Status</th></tr></thead><tbody id="recentRows"><tr><td colspan="4" class="hint">Memuat data...</td></tr></tbody></table></div>
   </div>
   <div class="status" style="margin-top:16px;align-items:center"><span>Terakhir diperbarui: <b id="updated">—</b></span><span id="dataState">Menghubungkan ke database...</span><button type="button" id="refreshStats" style="padding:8px 12px;font-size:12px">Perbarui data</button></div>
-  <p class="hint">Dashboard menampilkan ringkasan dan data laporan terbatas. Identitas, kontak, serta uraian lengkap pelapor tidak dipublikasikan.</p>
-</section>\n</main>\n<footer>Balai Taman Nasional Manupeu Tanah Daru dan Laiwangi Wanggameti · TN Matalawa</footer>\n<script>
+
+  <div class="section" style="margin:18px 0 0;padding:16px;box-shadow:none">
+    <h3 class="panel-title">Detail Rincian Seluruh Pengaduan</h3>
+    <p class="hint">Rincian lengkap pelapor dan tindak lanjut. Bagian ini ditempatkan di bagian paling bawah dashboard.</p>
+    <div class="table-wrap"><table><thead><tr><th>ID / Waktu Masuk</th><th>Nama Pelapor</th><th>Nomor HP</th><th>Email</th><th>Status Pelapor</th><th>Lokasi</th><th>Jenis Pengaduan</th><th>Tanggal Kejadian</th><th>Uraian Pengaduan</th><th>Status Tindak Lanjut</th><th>Petugas</th><th>Tindak Lanjut</th><th>Tanggal Penyelesaian</th><th>Catatan Internal</th></tr></thead><tbody id="detailRows"><tr><td colspan="14" class="hint">Memuat data...</td></tr></tbody></table></div>
+    <div class="status" style="margin-top:12px"><span id="detailCount">Memuat rincian...</span></div>
+  </div>
+  <p class="hint">Dashboard internal TN Matalawa. Data ini memuat informasi pribadi pelapor. Jaga kerahasiaan tautan dan informasi yang ditampilkan.</p>
+</section>
+</main>
+<footer>Balai Taman Nasional Manupeu Tanah Daru dan Laiwangi Wanggameti · TN Matalawa</footer>
+<script>
 const API_URL="https://script.google.com/macros/s/AKfycbyWvumuxL73q1bdpIKjLpRxDR3MJzpzViuDVi0jzLArlHQsX2bbTFVEko5j_Rb91Pi0cg/exec";
 let internalRows=[];
 function escapeText(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -135,4 +169,6 @@ document.getElementById('jenisFilter').addEventListener('change',renderDetails);
 document.getElementById('refreshStats').addEventListener('click',loadDashboard);
 loadDashboard();
 setInterval(()=>{if(!document.hidden)loadDashboard();},60000);
-</script>\n</body>\n</html>
+</script>
+</body>
+</html>
