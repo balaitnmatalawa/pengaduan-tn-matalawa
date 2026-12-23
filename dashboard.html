@@ -135,7 +135,7 @@ function loadDashboard(){
   document.getElementById('proses').textContent=d.proses??0;
   document.getElementById('selesai').textContent=d.selesai??0;
   document.getElementById('updated').textContent=d.updatedAt||'Belum ada data';
-  renderBars('types',d.byType||[]);renderStatus(d);renderRecent(d.recent||[]);
+  renderBars('types',d.byType||[]);renderStatus(d);
   document.getElementById('dataState').textContent='Statistik berhasil diperbarui';
  },msg=>document.getElementById('dataState').textContent='Statistik: '+msg);
  jsonp('internal','matalawaInternalCallback',d=>{
