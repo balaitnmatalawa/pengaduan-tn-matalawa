@@ -158,7 +158,7 @@ function renderDetails(){
  if(!rows.length){body.innerHTML='<tr><td colspan="14" class="hint">Tidak ada data yang sesuai filter.</td></tr>';}
  else body.innerHTML=rows.map(r=>{
   const s=String(r.status||'Belum ditindaklanjuti');const cls=s.toLowerCase().includes('selesai')?'done':s.toLowerCase().includes('proses')?'process':'pending';
-  const vals=[(r.id||'')+'<br><span class="hint">'+escapeText(r.waktu||'')+'</span>',r.nama,r.hp,r.email,r.statusPelapor,r.lokasi,r.jenis,r.tanggalKejadian,r.uraian,null,r.petugas,r.tindakLanjut,r.tanggalSelesai,r.catatanInternal];
+  const vals=[escapeText(r.id||'—')+'<br><span class="hint">'+escapeText(r.waktu||'')+'</span>',r.nama,r.hp,r.email,r.statusPelapor,r.lokasi,r.jenis,r.tanggalKejadian,r.uraian,null,r.petugas,r.tindakLanjut,r.tanggalSelesai,r.catatanInternal];
   return '<tr>'+vals.map((v,i)=>i===9?'<td><span class="pill '+cls+'">'+escapeText(s)+'</span></td>':'<td style="white-space:normal;min-width:120px;max-width:300px;overflow-wrap:anywhere">'+(i===0?v:escapeText(v||'—'))+'</td>').join('')+'</tr>';
  }).join('');
  document.getElementById('detailCount').textContent='Menampilkan '+rows.length+' dari '+internalRows.length+' pengaduan.';
